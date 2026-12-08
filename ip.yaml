@@ -1,0 +1,40 @@
+name: xxcore
+version: 0.1.0
+spec: '0.3'
+kind: ip
+lang: sv
+identity:
+  slug: xxcore-xirang
+  display_name: x86-32 minimal core
+  category: processor
+  subcategories: [x86]
+  maturity: simulated
+  summary: Synthesizable x86-32 minimal processor executing MOV imm32, ADD, SUB, store/load, and HLT.
+contract:
+  version: 1
+  ctrl: { shape: none, aw: 32, dw: 32 }
+emit:
+- kind: foreign
+  lang: sv
+  top: xxcore_top
+  rtl: [rtl/xxcore_top.sv]
+  clock: { port: clk }
+  reset: { port: rst_n, active: low, sync: false }
+  ports:
+  - endpoint: status
+    kind: physical
+    type: CoreStatusIO
+    map:
+      done_o: done_o
+      err_o: err_o
+      result_o: result_o
+tasks:
+  verify:
+    desc: Run Verilator x86 machine-code execution test
+    run: bash htest/verify.sh {{out}}
+    timeout: 600
+test:
+  upstream:
+  - { name: verify, task: verify, timeout: 600 }
+targets:
+  foreign: { driver: foreign }
