@@ -1,0 +1,12 @@
+name: os-matrix
+
+on:
+  schedule:
+    - cron: "31 7 1,16 * *"
+  workflow_dispatch:
+
+jobs:
+  os:
+    uses: OpenXiRang/.github/.github/workflows/os-matrix.yml@main
+    with:
+      profile: "multiarch"
