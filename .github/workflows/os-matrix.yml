@@ -1,12 +1,18 @@
 name: os-matrix
 
 on:
+  push:
+    branches: [main]
+  pull_request:
   schedule:
-    - cron: "31 7 1,16 * *"
+    - cron: "19 5 1,16 * *"
   workflow_dispatch:
 
 jobs:
   os:
     uses: OpenXiRang/.github/.github/workflows/os-matrix.yml@main
     with:
-      profile: "multiarch"
+      profile: "core_xx,multiarch"
+      timeout_minutes: 90
+      idle_timeout_sec: 420
+      max_suite_sec: 3600
