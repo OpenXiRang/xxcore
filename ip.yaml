@@ -29,6 +29,12 @@ test:
   - name: verify
     task: verify
     timeout: 600
+  noarea:
+  - issueWidth
+  - busTimeout
+  - constantTime
+  - cfiEn
+  - eccEn
 emit:
 - kind: foreign
   lang: sv
@@ -54,6 +60,10 @@ tasks:
     desc: Run Verilator x86 machine-code execution test
     run: bash htest/verify.sh {{out}}
     timeout: 600
+  chisel_difftest:
+    desc: Run Chisel 7 ISA pipeline vs QEMU 10.2.1 differential verification
+    run: python3 htest/chisel_difftest.py
+    timeout: 600
 targets:
   foreign:
     driver: foreign
@@ -69,3 +79,43 @@ sched:
       req_to_rsp: false
       rdy_to_req: false
       rsp_to_req: false
+params:
+  issueWidth:
+    type: choice
+    values:
+    - 1
+    - 2
+    - 4
+    default: 2
+    desc: Superscalar issue width
+  busTimeout:
+    type: int
+    range:
+    - 16
+    - 4096
+    default: 256
+    desc: Bus watchdog timeout in cycles
+features:
+  constantTime:
+    type: bool
+    default: true
+    desc: Data-independent constant-time divider mode
+  cfiEn:
+    type: bool
+    default: true
+    desc: Hardware control-flow integrity enforcement
+  eccEn:
+    type: bool
+    default: true
+    desc: Hsiao SECDED single-error correction double-error detection
+guards:
+- when:
+    cfiEn: false
+  narrow:
+    constantTime:
+    - true
+    - false
+  why: Constant-time mode stays independently selectable when CFI is disabled
+constraints:
+- expr: is_pow2(issueWidth) and busTimeout >= 16
+  msg: issueWidth must be power-of-two and busTimeout >= 16
