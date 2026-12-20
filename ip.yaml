@@ -60,7 +60,7 @@ tasks:
     desc: Run Verilator x86 machine-code execution test
     run: bash htest/verify.sh {{out}}
     timeout: 600
-  chisel_difftest:
+  chisel-difftest:
     desc: Run Chisel 7 ISA pipeline vs QEMU 10.2.1 differential verification
     run: python3 htest/chisel_difftest.py
     timeout: 600
