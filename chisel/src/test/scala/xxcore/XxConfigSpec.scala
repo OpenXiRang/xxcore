@@ -2,15 +2,20 @@ package xxcore
 
 import org.scalatest.funsuite.AnyFunSuite
 import _root_.circt.stage.ChiselStage
-import xxcore.cfg.XxConfig
+import xxcore.cfg.{CoreTier, XxConfig}
 import xxcore.top.XxCoreChisel
 
 class XxConfigSpec extends AnyFunSuite {
-  test("IA-32 and x86-64 elaborate cleanly") {
+  test("presets and composed tiers elaborate cleanly") {
     assert(ChiselStage.emitSystemVerilog(new XxCoreChisel(XxConfig.ia32)).contains("module XxCoreChisel"))
     assert(ChiselStage.emitSystemVerilog(new XxCoreChisel(XxConfig.x8664)).contains("module XxCoreChisel"))
+    val huge = (XxConfig.WithTier(CoreTier.Huge) ++ XxConfig.WithTargetMhz(1000))(XxConfig())
+    assert(huge.tier == CoreTier.Huge && huge.l1dWays == 8 && huge.mshrs == 4 && huge.pipeCuts)
+    assert(ChiselStage.emitSystemVerilog(new XxCoreChisel(huge)).contains("module XxCoreChisel"))
   }
-  test("dual-barrier rejects IA-32 + IA-32e paging") {
+  test("dual-barrier rejects illegal tier and frequency combinations") {
     assertThrows[IllegalArgumentException] { XxConfig(xlen = 32, extIa32ePaging = true) }
+    assertThrows[IllegalArgumentException] { XxConfig(tier = CoreTier.Tiny, issueWidth = 2) }
+    assertThrows[IllegalArgumentException] { XxConfig(targetMhz = 400, pipeCuts = false) }
   }
 }

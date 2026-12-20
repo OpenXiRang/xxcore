@@ -30,6 +30,8 @@ test:
     task: verify
     timeout: 600
   noarea:
+  - tier
+  - targetMhz
   - issueWidth
   - busTimeout
   - constantTime
@@ -80,6 +82,23 @@ sched:
       rdy_to_req: false
       rsp_to_req: false
 params:
+  tier:
+    type: choice
+    values:
+    - tiny
+    - little
+    - medium
+    - big
+    - huge
+    default: big
+    desc: RocketChip-style area and IPC tier preset
+  targetMhz:
+    type: int
+    range:
+    - 50
+    - 3400
+    default: 150
+    desc: Target operating frequency in MHz
   issueWidth:
     type: choice
     values:
@@ -110,6 +129,12 @@ features:
     desc: Hsiao SECDED single-error correction double-error detection
 guards:
 - when:
+    tier: tiny
+  narrow:
+    issueWidth:
+    - 1
+  why: Tiny tier is strictly single-issue for minimal area
+- when:
     cfiEn: false
   narrow:
     constantTime:
@@ -117,5 +142,5 @@ guards:
     - false
   why: Constant-time mode stays independently selectable when CFI is disabled
 constraints:
-- expr: is_pow2(issueWidth) and busTimeout >= 16
+- expr: is_pow2(issueWidth) and busTimeout >= 16 and targetMhz >= 50 and (tier != "tiny" or issueWidth == 1)
   msg: issueWidth must be power-of-two and busTimeout >= 16
