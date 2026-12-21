@@ -57,6 +57,7 @@ int main(int argc, char** argv) {
     f.read(reinterpret_cast<char*>(mem.data()), mem.size());
     VXxIsaPipeline dut;
     dut.clock=0; dut.reset=1; dut.io_resetVec=BASE; dut.io_runEn=0;
+    dut.io_timerIrq=0; dut.io_trapVecIn=0; dut.io_mmuEn=0; dut.io_tlbWrValid=0; dut.io_tlbWrIdx=0; dut.io_tlbWrVpn=0; dut.io_tlbWrPpn=0; dut.io_tlbWrRo=0;
     for(int i=0;i<4;i++){ dut.clock=0; dut.eval(); dut.clock=1; dut.eval(); }
     dut.reset=0; dut.io_runEn=1;
     uint64_t gpr[16]={0};

@@ -4,3 +4,4 @@ build/
 *.lock
 !xirang.lock
 obj_dir/
+target/

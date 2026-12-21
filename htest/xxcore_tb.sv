@@ -1,8 +1,9 @@
 `timescale 1ns/1ps
 module xxcore_tb;
-  logic clk = 0, rst_n = 0, imem_we = 0, done_o, err_o;
+  logic clk, rst_n = 0, imem_we = 0, done_o, err_o;
   logic [5:0] imem_addr = 0;
   logic [31:0] imem_wdata = 0, result_o;
+  initial clk = 0;
   always #5 clk <= ~clk;
   xxcore_top dut (.*);
 

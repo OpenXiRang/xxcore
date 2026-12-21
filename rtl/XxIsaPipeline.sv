@@ -11,7 +11,23 @@ module XxIsaPipeline(
   output [63:0]  io_commitRip,
   output [3:0]   io_commitReg,
   output [63:0]  io_commitWdata,
-  output         io_zfFlag
+  output         io_zfFlag,
+                 io_dmemValid,
+                 io_dmemWrite,
+  output [63:0]  io_dmemAddr,
+                 io_dmemWdata,
+  input          io_timerIrq,
+  input  [63:0]  io_trapVecIn,
+  input          io_mmuEn,
+                 io_tlbWrValid,
+  input  [1:0]   io_tlbWrIdx,
+  input  [51:0]  io_tlbWrVpn,
+                 io_tlbWrPpn,
+  input          io_tlbWrRo,
+  output [1:0]   io_privLevel,
+  output         io_trapValid,
+  output [7:0]   io_trapCause,
+  output [63:0]  io_epcOut
 );
 
   reg  [63:0] rip;
@@ -34,19 +50,44 @@ module XxIsaPipeline(
   reg  [63:0] gpr_14;
   reg  [63:0] gpr_15;
   reg         zf;
+  reg  [1:0]  cpl;
+  reg  [63:0] savedRip;
+  reg  [1:0]  savedCpl;
+  reg  [7:0]  causeR;
+  reg         inHandler;
+  reg         tlbV_0;
+  reg         tlbV_1;
+  reg         tlbV_2;
+  reg         tlbV_3;
+  reg  [51:0] tlbVpn_0;
+  reg  [51:0] tlbVpn_1;
+  reg  [51:0] tlbVpn_2;
+  reg  [51:0] tlbVpn_3;
+  reg  [51:0] tlbPpn_0;
+  reg  [51:0] tlbPpn_1;
+  reg  [51:0] tlbPpn_2;
+  reg  [51:0] tlbPpn_3;
+  reg         tlbRo_0;
+  reg         tlbRo_1;
+  reg         tlbRo_2;
+  reg         tlbRo_3;
+  wire        _isSysret_T = io_imemBytes[15:8] == 8'hF;
   wire        isEndbr =
-    io_imemBytes[7:0] == 8'hF3 & io_imemBytes[15:8] == 8'hF & io_imemBytes[23:16] == 8'h1E
+    io_imemBytes[7:0] == 8'hF3 & _isSysret_T & io_imemBytes[23:16] == 8'h1E
     & io_imemBytes[31:24] == 8'hFA;
+  wire        isSyscall = io_imemBytes[7:0] == 8'hF & io_imemBytes[15:8] == 8'h5;
   wire        hasRexW = io_imemBytes[7:4] == 4'h4 & io_imemBytes[3];
+  wire        isSysret = hasRexW & _isSysret_T & io_imemBytes[23:16] == 8'h7;
   wire [7:0]  op = hasRexW ? io_imemBytes[15:8] : io_imemBytes[7:0];
-  wire [5:0]  modrm = hasRexW ? io_imemBytes[21:16] : io_imemBytes[13:8];
+  wire [7:0]  modrm = hasRexW ? io_imemBytes[23:16] : io_imemBytes[15:8];
   wire [3:0]  rmF = {io_imemBytes[0], modrm[2:0]};
   wire        active = io_runEn & booted & ~halted;
   wire        doHalt = op == 8'hF4;
   wire        _GEN = op == 8'h90;
-  wire        _GEN_0 = hasRexW & op[7:3] == 5'h17;
-  wire        _GEN_1 = hasRexW & op == 8'hC7;
-  wire        _GEN_2 = hasRexW & op == 8'h1;
+  wire        _GEN_0 = hasRexW & op == 8'h89 & modrm[7:6] == 2'h0;
+  wire        _GEN_1 = doHalt | isEndbr | isSyscall | isSysret | _GEN;
+  wire        dVal = ~_GEN_1 & _GEN_0 & active;
+  wire        dWr = ~_GEN_1 & _GEN_0;
   reg  [63:0] casez_tmp;
   always_comb begin
     casez (rmF)
@@ -84,6 +125,8 @@ module XxIsaPipeline(
         casez_tmp = gpr_15;
     endcase
   end // always_comb
+  wire        _GEN_2 = _GEN_1 | ~_GEN_0;
+  wire [63:0] dAddr = _GEN_2 ? 64'h0 : casez_tmp;
   reg  [63:0] casez_tmp_0;
   always_comb begin
     casez ({io_imemBytes[2], modrm[5:3]})
@@ -121,36 +164,63 @@ module XxIsaPipeline(
         casez_tmp_0 = gpr_15;
     endcase
   end // always_comb
-  wire        _GEN_3 = hasRexW & op == 8'h29;
-  wire        _GEN_4 = hasRexW & op == 8'h21;
-  wire        _GEN_5 = hasRexW & op == 8'h9;
-  wire        _GEN_6 = hasRexW & op == 8'h31;
-  wire        _GEN_7 = doHalt | isEndbr | _GEN;
+  wire        _GEN_3 = hasRexW & op[7:3] == 5'h17;
+  wire        _GEN_4 = hasRexW & op == 8'hC7;
+  wire        _GEN_5 = hasRexW & op == 8'h1;
+  wire        _GEN_6 = hasRexW & op == 8'h29;
+  wire        _GEN_7 = hasRexW & op == 8'h21;
+  wire        _GEN_8 = hasRexW & op == 8'h9;
+  wire        _GEN_9 = hasRexW & op == 8'h31;
+  wire        _GEN_10 = doHalt | isEndbr | isSyscall | isSysret | _GEN | _GEN_0;
   wire [3:0]  wbReg =
-    _GEN_7
+    _GEN_10
       ? 4'h0
-      : _GEN_0
+      : _GEN_3
           ? {io_imemBytes[0], op[2:0]}
-          : _GEN_1 | _GEN_2 | _GEN_3 | _GEN_4 | _GEN_5 | _GEN_6 ? rmF : 4'h0;
+          : _GEN_4 | _GEN_5 | _GEN_6 | _GEN_7 | _GEN_8 | _GEN_9 ? rmF : 4'h0;
   wire [63:0] wbD =
-    _GEN_7
+    _GEN_10
       ? 64'h0
-      : _GEN_0
+      : _GEN_3
           ? io_imemBytes[79:16]
-          : _GEN_1
+          : _GEN_4
               ? {{32{io_imemBytes[55]}}, io_imemBytes[55:24]}
-              : _GEN_2
+              : _GEN_5
                   ? casez_tmp + casez_tmp_0
-                  : _GEN_3
+                  : _GEN_6
                       ? casez_tmp - casez_tmp_0
-                      : _GEN_4
+                      : _GEN_7
                           ? casez_tmp & casez_tmp_0
-                          : _GEN_5
+                          : _GEN_8
                               ? casez_tmp | casez_tmp_0
-                              : _GEN_6 ? casez_tmp ^ casez_tmp_0 : 64'h0;
-  wire        _GEN_8 = ~booted & io_runEn;
-  wire        _GEN_9 = _GEN_2 | _GEN_3 | _GEN_4 | _GEN_5;
-  wire        wbEn = ~_GEN_7 & (_GEN_0 | _GEN_1 | _GEN_9 | _GEN_6);
+                              : _GEN_9 ? casez_tmp ^ casez_tmp_0 : 64'h0;
+  wire        hits_0 = tlbV_0 & tlbVpn_0 == dAddr[63:12];
+  wire        hits_1 = tlbV_1 & tlbVpn_1 == dAddr[63:12];
+  wire        hits_2 = tlbV_2 & tlbVpn_2 == dAddr[63:12];
+  wire        hits_3 = tlbV_3 & tlbVpn_3 == dAddr[63:12];
+  wire        tlbHit = hits_0 | hits_1 | hits_2 | hits_3;
+  wire        _pfRo_T = io_mmuEn & dVal;
+  wire        pfUnmapped = _pfRo_T & ~tlbHit;
+  wire        pfRo =
+    _pfRo_T & tlbHit & dWr
+    & (hits_0 & tlbRo_0 | hits_1 & tlbRo_1 | hits_2 & tlbRo_2 | hits_3 & tlbRo_3);
+  wire        _io_commitValid_T = op != 8'hF4;
+  wire        takeIrq =
+    active & _io_commitValid_T & ~isSysret & io_timerIrq & ~inHandler & (|io_trapVecIn);
+  wire        takeTrap =
+    active & _io_commitValid_T & (takeIrq | isSyscall | pfUnmapped | pfRo)
+    & (|io_trapVecIn);
+  wire [7:0]  causeW = takeIrq ? 8'h7 : pfUnmapped ? 8'h2 : {6'h0, pfRo, 1'h1};
+  wire        _GEN_11 = io_tlbWrValid & io_tlbWrIdx == 2'h0;
+  wire        _GEN_12 = io_tlbWrValid & io_tlbWrIdx == 2'h1;
+  wire        _GEN_13 = io_tlbWrValid & io_tlbWrIdx == 2'h2;
+  wire        _GEN_14 = io_tlbWrValid & (&io_tlbWrIdx);
+  wire        _GEN_15 = ~booted & io_runEn;
+  wire        _GEN_16 = _GEN_5 | _GEN_6 | _GEN_7 | _GEN_8;
+  wire        wbEn = ~_GEN_10 & (_GEN_3 | _GEN_4 | _GEN_16 | _GEN_9);
+  wire [63:0] _gpr_1_T = rip + 64'h2;
+  wire        _GEN_17 = ~active | doHalt;
+  wire        _GEN_18 = doHalt | takeTrap | isSysret;
   always @(posedge clock) begin
     if (reset) begin
       rip <= 64'h100000;
@@ -173,108 +243,199 @@ module XxIsaPipeline(
       gpr_14 <= 64'h0;
       gpr_15 <= 64'h0;
       zf <= 1'h0;
+      cpl <= 2'h3;
+      savedRip <= 64'h0;
+      savedCpl <= 2'h3;
+      causeR <= 8'h0;
+      inHandler <= 1'h0;
+      tlbV_0 <= 1'h0;
+      tlbV_1 <= 1'h0;
+      tlbV_2 <= 1'h0;
+      tlbV_3 <= 1'h0;
+      tlbVpn_0 <= 52'h0;
+      tlbVpn_1 <= 52'h0;
+      tlbVpn_2 <= 52'h0;
+      tlbVpn_3 <= 52'h0;
+      tlbPpn_0 <= 52'h0;
+      tlbPpn_1 <= 52'h0;
+      tlbPpn_2 <= 52'h0;
+      tlbPpn_3 <= 52'h0;
+      tlbRo_0 <= 1'h0;
+      tlbRo_1 <= 1'h0;
+      tlbRo_2 <= 1'h0;
+      tlbRo_3 <= 1'h0;
     end
     else begin
-      if (~active | doHalt) begin
-        if (_GEN_8)
+      if (_GEN_17) begin
+        if (_GEN_15)
           rip <= io_resetVec;
       end
       else
         rip <=
-          rip
-          + {60'h0,
-             doHalt
-               ? 4'h1
-               : isEndbr
-                   ? 4'h4
-                   : _GEN
+          takeTrap
+            ? io_trapVecIn
+            : isSysret
+                ? savedRip
+                : rip
+                  + {60'h0,
+                     doHalt
                        ? 4'h1
-                       : _GEN_0
-                           ? 4'hA
-                           : _GEN_1
-                               ? 4'h7
-                               : {2'h0,
-                                  _GEN_2 | _GEN_3 | _GEN_4 | _GEN_5 | _GEN_6,
-                                  1'h1}};
-      booted <= _GEN_8 | booted;
+                       : isEndbr
+                           ? 4'h4
+                           : isSyscall
+                               ? 4'h2
+                               : isSysret
+                                   ? 4'h3
+                                   : _GEN
+                                       ? 4'h1
+                                       : _GEN_0
+                                           ? 4'h3
+                                           : _GEN_3
+                                               ? 4'hA
+                                               : _GEN_4
+                                                   ? 4'h7
+                                                   : {2'h0,
+                                                      _GEN_5 | _GEN_6 | _GEN_7 | _GEN_8
+                                                        | _GEN_9,
+                                                      1'h1}};
+      booted <= _GEN_15 | booted;
       halted <= active & doHalt | halted;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h0)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h0)) begin
       end
       else
         gpr_0 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h1)) begin
+      if (_GEN_17) begin
+      end
+      else if (takeTrap)
+        gpr_1 <= isSyscall ? _gpr_1_T : rip;
+      else if (isSysret | ~(wbEn & wbReg == 4'h1)) begin
       end
       else
         gpr_1 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h2)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h2)) begin
       end
       else
         gpr_2 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h3)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h3)) begin
       end
       else
         gpr_3 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h4)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h4)) begin
       end
       else
         gpr_4 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h5)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h5)) begin
       end
       else
         gpr_5 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h6)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h6)) begin
       end
       else
         gpr_6 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h7)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h7)) begin
       end
       else
         gpr_7 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h8)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h8)) begin
       end
       else
         gpr_8 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'h9)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'h9)) begin
       end
       else
         gpr_9 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'hA)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'hA)) begin
       end
       else
         gpr_10 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'hB)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'hB)) begin
       end
       else
         gpr_11 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'hC)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'hC)) begin
       end
       else
         gpr_12 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'hD)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'hD)) begin
       end
       else
         gpr_13 <= wbD;
-      if (~active | doHalt | ~(wbEn & wbReg == 4'hE)) begin
+      if (~active | _GEN_18 | ~(wbEn & wbReg == 4'hE)) begin
       end
       else
         gpr_14 <= wbD;
-      if (~active | doHalt | ~(wbEn & (&wbReg))) begin
+      if (~active | _GEN_18 | ~(wbEn & (&wbReg))) begin
       end
       else
         gpr_15 <= wbD;
-      if (~active | doHalt
-          | ~(~(doHalt | isEndbr | _GEN | _GEN_0 | _GEN_1) & (_GEN_9 | _GEN_6))) begin
+      if (~active | _GEN_18
+          | ~(~(doHalt | isEndbr | isSyscall | isSysret | _GEN | _GEN_0 | _GEN_3 | _GEN_4)
+              & (_GEN_16 | _GEN_9))) begin
       end
       else
         zf <= wbD == 64'h0;
+      if (_GEN_17) begin
+      end
+      else if (takeTrap)
+        cpl <= 2'h0;
+      else if (isSysret)
+        cpl <= savedCpl;
+      if (~active | doHalt | ~takeTrap) begin
+      end
+      else begin
+        savedRip <= isSyscall ? _gpr_1_T : rip;
+        savedCpl <= cpl;
+        causeR <= causeW;
+      end
+      if (_GEN_17) begin
+      end
+      else
+        inHandler <= takeTrap | ~isSysret & inHandler;
+      tlbV_0 <= _GEN_11 | tlbV_0;
+      tlbV_1 <= _GEN_12 | tlbV_1;
+      tlbV_2 <= _GEN_13 | tlbV_2;
+      tlbV_3 <= _GEN_14 | tlbV_3;
+      if (_GEN_11) begin
+        tlbVpn_0 <= io_tlbWrVpn;
+        tlbPpn_0 <= io_tlbWrPpn;
+        tlbRo_0 <= io_tlbWrRo;
+      end
+      if (_GEN_12) begin
+        tlbVpn_1 <= io_tlbWrVpn;
+        tlbPpn_1 <= io_tlbWrPpn;
+        tlbRo_1 <= io_tlbWrRo;
+      end
+      if (_GEN_13) begin
+        tlbVpn_2 <= io_tlbWrVpn;
+        tlbPpn_2 <= io_tlbWrPpn;
+        tlbRo_2 <= io_tlbWrRo;
+      end
+      if (_GEN_14) begin
+        tlbVpn_3 <= io_tlbWrVpn;
+        tlbPpn_3 <= io_tlbWrPpn;
+        tlbRo_3 <= io_tlbWrRo;
+      end
     end
   end // always @(posedge)
   assign io_imemAddr = rip;
   assign io_halted = halted;
-  assign io_commitValid = active & op != 8'hF4;
+  assign io_commitValid = active & _io_commitValid_T & ~takeTrap;
   assign io_commitRip = rip;
   assign io_commitReg = wbReg;
   assign io_commitWdata = wbD;
   assign io_zfFlag = zf;
+  assign io_dmemValid = dVal & ~pfUnmapped & ~pfRo;
+  assign io_dmemWrite = dWr & ~pfUnmapped & ~pfRo;
+  assign io_dmemAddr =
+    io_mmuEn
+      ? {(hits_0 ? tlbPpn_0 : 52'h0) | (hits_1 ? tlbPpn_1 : 52'h0)
+           | (hits_2 ? tlbPpn_2 : 52'h0) | (hits_3 ? tlbPpn_3 : 52'h0),
+         dAddr[11:0]}
+      : dAddr;
+  assign io_dmemWdata = _GEN_2 ? 64'h0 : casez_tmp_0;
+  assign io_privLevel = cpl;
+  assign io_trapValid = takeTrap;
+  assign io_trapCause = takeTrap ? causeW : causeR;
+  assign io_epcOut = savedRip;
 endmodule
 
