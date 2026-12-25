@@ -97,7 +97,7 @@ int main(int argc, char** argv) {
 
 def run_tb(rtl: Path, td: Path) -> subprocess.CompletedProcess:
     env = os.environ.copy()
-    env["PATH"] = f"/home/heke/tools/oss-cad-suite/bin:{env['PATH']}"
+    env["PATH"] = f"{Path.home() / 'tools/oss-cad-suite/bin'}:{env['PATH']}" if (Path.home() / "tools/oss-cad-suite/bin").is_dir() else env['PATH']
     subprocess.run(["verilator", "--cc", "--exe", "--build", "-j", "4", "-Wno-fatal",
                     "--Mdir", str(td / "obj"), str(rtl), str(td / "tb.cpp"), "-o", "sim"],
                    env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
