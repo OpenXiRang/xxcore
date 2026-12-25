@@ -3,7 +3,7 @@ package xxcore
 import org.scalatest.funsuite.AnyFunSuite
 import _root_.circt.stage.ChiselStage
 import xxcore.cfg.{CoreTier, XxConfig}
-import xxcore.top.XxCoreChisel
+import xxcore.top.{XxCoreChisel, XxCoreTile}
 
 class XxConfigSpec extends AnyFunSuite {
   test("presets and composed tiers elaborate cleanly") {
@@ -12,6 +12,8 @@ class XxConfigSpec extends AnyFunSuite {
     val huge = (XxConfig.WithTier(CoreTier.Huge) ++ XxConfig.WithTargetMhz(1000))(XxConfig())
     assert(huge.tier == CoreTier.Huge && huge.l1dWays == 8 && huge.mshrs == 4 && huge.pipeCuts)
     assert(ChiselStage.emitSystemVerilog(new XxCoreChisel(huge)).contains("module XxCoreChisel"))
+    assert(ChiselStage.emitSystemVerilog(new XxCoreTile(XxConfig.x8664)).contains("module XxCoreTile"))
+    assert(ChiselStage.emitSystemVerilog(new XxCoreTile(huge)).contains("module XxCoreTile"))
   }
   test("dual-barrier rejects illegal tier and frequency combinations") {
     assertThrows[IllegalArgumentException] { XxConfig(xlen = 32, extIa32ePaging = true) }
