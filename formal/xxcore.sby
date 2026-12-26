@@ -1,12 +1,16 @@
 [options]
-mode bmc
-depth 12
+mode prove
+
 [engines]
-smtbmc bitwuzla
+abc pdr
+
 [script]
 read -formal -sv XxCoreChisel.sv
+read -formal -sv XxCoreTile.sv
 read -formal -sv xxcore_sva.sv
 prep -top xxcore_sva
+
 [files]
 ../rtl/XxCoreChisel.sv
+../rtl/XxCoreTile.sv
 xxcore_sva.sv
