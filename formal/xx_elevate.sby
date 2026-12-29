@@ -1,0 +1,14 @@
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+read -formal -sv XxElevateWrap.sv
+read -formal -sv xx_elevate_sva.sv
+prep -top xx_elevate_sva
+
+[files]
+../rtl/XxElevateWrap.sv
+xx_elevate_sva.sv

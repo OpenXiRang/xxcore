@@ -29,15 +29,22 @@ case class XxConfig(
   extCet: Boolean = true, // ENDBR32/64 + Shadow Stack #CP (vector 21)
   extConstTime: Boolean = true,
   extIa32ePaging: Boolean = true,
-  customSlots: Int = 3
+  customSlots: Int = 3,
+  oooRobEntries: Int = 16,
+  vlen: Int = 128,
+  matrixTile: Int = 4,
+  extHypervisor: Boolean = true
 ) {
   require(xlen == 32 || xlen == 64, s"Invalid xlen=$xlen")
-  require(issueWidth == 1 || issueWidth == 2, s"Invalid issueWidth=$issueWidth")
+  require(issueWidth >= 1 && issueWidth <= 4, s"Invalid issueWidth=$issueWidth")
   require(l1dWays >= mshrs && (l1dWays & (l1dWays - 1)) == 0, "l1dWays must be pow2 >= mshrs")
   require(!(extIa32ePaging && xlen != 64), "IA-32e 4-level paging requires x86-64 (xlen=64)")
   require(customSlots >= 0 && customSlots <= 3, "customSlots out of range")
   require(targetMhz >= 50 && targetMhz <= 3400, s"targetMhz=$targetMhz out of range")
   require(!(tier == CoreTier.Tiny && issueWidth > 1), "Tiny tier must be single-issue")
+  require(oooRobEntries >= 8 && (oooRobEntries & (oooRobEntries - 1)) == 0, s"oooRobEntries must be pow2 >= 8")
+  require(vlen == 128 || vlen == 256 || vlen == 512, s"Invalid vlen=$vlen")
+  require(matrixTile == 2 || matrixTile == 4, s"Invalid matrixTile=$matrixTile")
   require(!(targetMhz > 200 && !pipeCuts), s"targetMhz=$targetMhz requires pipeCuts=true")
 }
 
