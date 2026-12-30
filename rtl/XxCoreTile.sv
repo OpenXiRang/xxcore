@@ -6269,6 +6269,664 @@ module XxPtw(
   assign io_walkCount = walks;
 endmodule
 
+module XxOoOEngine(
+  input        clock,
+               reset,
+               io_dispValid_0,
+  output       io_robFull,
+  output [4:0] io_robCount
+);
+
+  reg        robValid_0;
+  reg        robValid_1;
+  reg        robValid_2;
+  reg        robValid_3;
+  reg        robValid_4;
+  reg        robValid_5;
+  reg        robValid_6;
+  reg        robValid_7;
+  reg        robValid_8;
+  reg        robValid_9;
+  reg        robValid_10;
+  reg        robValid_11;
+  reg        robValid_12;
+  reg        robValid_13;
+  reg        robValid_14;
+  reg        robValid_15;
+  reg        robDone_0;
+  reg        robDone_1;
+  reg        robDone_2;
+  reg        robDone_3;
+  reg        robDone_4;
+  reg        robDone_5;
+  reg        robDone_6;
+  reg        robDone_7;
+  reg        robDone_8;
+  reg        robDone_9;
+  reg        robDone_10;
+  reg        robDone_11;
+  reg        robDone_12;
+  reg        robDone_13;
+  reg        robDone_14;
+  reg        robDone_15;
+  reg  [3:0] robHeadR;
+  reg  [3:0] robTailR;
+  reg  [4:0] robCntR;
+  wire       full = robCntR > 5'hC;
+  reg        casez_tmp;
+  always_comb begin
+    casez (robHeadR)
+      4'b0000:
+        casez_tmp = robValid_0;
+      4'b0001:
+        casez_tmp = robValid_1;
+      4'b0010:
+        casez_tmp = robValid_2;
+      4'b0011:
+        casez_tmp = robValid_3;
+      4'b0100:
+        casez_tmp = robValid_4;
+      4'b0101:
+        casez_tmp = robValid_5;
+      4'b0110:
+        casez_tmp = robValid_6;
+      4'b0111:
+        casez_tmp = robValid_7;
+      4'b1000:
+        casez_tmp = robValid_8;
+      4'b1001:
+        casez_tmp = robValid_9;
+      4'b1010:
+        casez_tmp = robValid_10;
+      4'b1011:
+        casez_tmp = robValid_11;
+      4'b1100:
+        casez_tmp = robValid_12;
+      4'b1101:
+        casez_tmp = robValid_13;
+      4'b1110:
+        casez_tmp = robValid_14;
+      default:
+        casez_tmp = robValid_15;
+    endcase
+  end // always_comb
+  reg        casez_tmp_0;
+  always_comb begin
+    casez (robHeadR)
+      4'b0000:
+        casez_tmp_0 = robDone_0;
+      4'b0001:
+        casez_tmp_0 = robDone_1;
+      4'b0010:
+        casez_tmp_0 = robDone_2;
+      4'b0011:
+        casez_tmp_0 = robDone_3;
+      4'b0100:
+        casez_tmp_0 = robDone_4;
+      4'b0101:
+        casez_tmp_0 = robDone_5;
+      4'b0110:
+        casez_tmp_0 = robDone_6;
+      4'b0111:
+        casez_tmp_0 = robDone_7;
+      4'b1000:
+        casez_tmp_0 = robDone_8;
+      4'b1001:
+        casez_tmp_0 = robDone_9;
+      4'b1010:
+        casez_tmp_0 = robDone_10;
+      4'b1011:
+        casez_tmp_0 = robDone_11;
+      4'b1100:
+        casez_tmp_0 = robDone_12;
+      4'b1101:
+        casez_tmp_0 = robDone_13;
+      4'b1110:
+        casez_tmp_0 = robDone_14;
+      default:
+        casez_tmp_0 = robDone_15;
+    endcase
+  end // always_comb
+  wire [3:0] _idx_T_10 = robHeadR + 4'h1;
+  reg        casez_tmp_1;
+  always_comb begin
+    casez (_idx_T_10)
+      4'b0000:
+        casez_tmp_1 = robValid_0;
+      4'b0001:
+        casez_tmp_1 = robValid_1;
+      4'b0010:
+        casez_tmp_1 = robValid_2;
+      4'b0011:
+        casez_tmp_1 = robValid_3;
+      4'b0100:
+        casez_tmp_1 = robValid_4;
+      4'b0101:
+        casez_tmp_1 = robValid_5;
+      4'b0110:
+        casez_tmp_1 = robValid_6;
+      4'b0111:
+        casez_tmp_1 = robValid_7;
+      4'b1000:
+        casez_tmp_1 = robValid_8;
+      4'b1001:
+        casez_tmp_1 = robValid_9;
+      4'b1010:
+        casez_tmp_1 = robValid_10;
+      4'b1011:
+        casez_tmp_1 = robValid_11;
+      4'b1100:
+        casez_tmp_1 = robValid_12;
+      4'b1101:
+        casez_tmp_1 = robValid_13;
+      4'b1110:
+        casez_tmp_1 = robValid_14;
+      default:
+        casez_tmp_1 = robValid_15;
+    endcase
+  end // always_comb
+  reg        casez_tmp_2;
+  always_comb begin
+    casez (_idx_T_10)
+      4'b0000:
+        casez_tmp_2 = robDone_0;
+      4'b0001:
+        casez_tmp_2 = robDone_1;
+      4'b0010:
+        casez_tmp_2 = robDone_2;
+      4'b0011:
+        casez_tmp_2 = robDone_3;
+      4'b0100:
+        casez_tmp_2 = robDone_4;
+      4'b0101:
+        casez_tmp_2 = robDone_5;
+      4'b0110:
+        casez_tmp_2 = robDone_6;
+      4'b0111:
+        casez_tmp_2 = robDone_7;
+      4'b1000:
+        casez_tmp_2 = robDone_8;
+      4'b1001:
+        casez_tmp_2 = robDone_9;
+      4'b1010:
+        casez_tmp_2 = robDone_10;
+      4'b1011:
+        casez_tmp_2 = robDone_11;
+      4'b1100:
+        casez_tmp_2 = robDone_12;
+      4'b1101:
+        casez_tmp_2 = robDone_13;
+      4'b1110:
+        casez_tmp_2 = robDone_14;
+      default:
+        casez_tmp_2 = robDone_15;
+    endcase
+  end // always_comb
+  wire [3:0] _idx_T_12 = robHeadR + 4'h2;
+  reg        casez_tmp_3;
+  always_comb begin
+    casez (_idx_T_12)
+      4'b0000:
+        casez_tmp_3 = robValid_0;
+      4'b0001:
+        casez_tmp_3 = robValid_1;
+      4'b0010:
+        casez_tmp_3 = robValid_2;
+      4'b0011:
+        casez_tmp_3 = robValid_3;
+      4'b0100:
+        casez_tmp_3 = robValid_4;
+      4'b0101:
+        casez_tmp_3 = robValid_5;
+      4'b0110:
+        casez_tmp_3 = robValid_6;
+      4'b0111:
+        casez_tmp_3 = robValid_7;
+      4'b1000:
+        casez_tmp_3 = robValid_8;
+      4'b1001:
+        casez_tmp_3 = robValid_9;
+      4'b1010:
+        casez_tmp_3 = robValid_10;
+      4'b1011:
+        casez_tmp_3 = robValid_11;
+      4'b1100:
+        casez_tmp_3 = robValid_12;
+      4'b1101:
+        casez_tmp_3 = robValid_13;
+      4'b1110:
+        casez_tmp_3 = robValid_14;
+      default:
+        casez_tmp_3 = robValid_15;
+    endcase
+  end // always_comb
+  reg        casez_tmp_4;
+  always_comb begin
+    casez (_idx_T_12)
+      4'b0000:
+        casez_tmp_4 = robDone_0;
+      4'b0001:
+        casez_tmp_4 = robDone_1;
+      4'b0010:
+        casez_tmp_4 = robDone_2;
+      4'b0011:
+        casez_tmp_4 = robDone_3;
+      4'b0100:
+        casez_tmp_4 = robDone_4;
+      4'b0101:
+        casez_tmp_4 = robDone_5;
+      4'b0110:
+        casez_tmp_4 = robDone_6;
+      4'b0111:
+        casez_tmp_4 = robDone_7;
+      4'b1000:
+        casez_tmp_4 = robDone_8;
+      4'b1001:
+        casez_tmp_4 = robDone_9;
+      4'b1010:
+        casez_tmp_4 = robDone_10;
+      4'b1011:
+        casez_tmp_4 = robDone_11;
+      4'b1100:
+        casez_tmp_4 = robDone_12;
+      4'b1101:
+        casez_tmp_4 = robDone_13;
+      4'b1110:
+        casez_tmp_4 = robDone_14;
+      default:
+        casez_tmp_4 = robDone_15;
+    endcase
+  end // always_comb
+  wire [3:0] _idx_T_14 = robHeadR + 4'h3;
+  reg        casez_tmp_5;
+  always_comb begin
+    casez (_idx_T_14)
+      4'b0000:
+        casez_tmp_5 = robValid_0;
+      4'b0001:
+        casez_tmp_5 = robValid_1;
+      4'b0010:
+        casez_tmp_5 = robValid_2;
+      4'b0011:
+        casez_tmp_5 = robValid_3;
+      4'b0100:
+        casez_tmp_5 = robValid_4;
+      4'b0101:
+        casez_tmp_5 = robValid_5;
+      4'b0110:
+        casez_tmp_5 = robValid_6;
+      4'b0111:
+        casez_tmp_5 = robValid_7;
+      4'b1000:
+        casez_tmp_5 = robValid_8;
+      4'b1001:
+        casez_tmp_5 = robValid_9;
+      4'b1010:
+        casez_tmp_5 = robValid_10;
+      4'b1011:
+        casez_tmp_5 = robValid_11;
+      4'b1100:
+        casez_tmp_5 = robValid_12;
+      4'b1101:
+        casez_tmp_5 = robValid_13;
+      4'b1110:
+        casez_tmp_5 = robValid_14;
+      default:
+        casez_tmp_5 = robValid_15;
+    endcase
+  end // always_comb
+  reg        casez_tmp_6;
+  always_comb begin
+    casez (_idx_T_14)
+      4'b0000:
+        casez_tmp_6 = robDone_0;
+      4'b0001:
+        casez_tmp_6 = robDone_1;
+      4'b0010:
+        casez_tmp_6 = robDone_2;
+      4'b0011:
+        casez_tmp_6 = robDone_3;
+      4'b0100:
+        casez_tmp_6 = robDone_4;
+      4'b0101:
+        casez_tmp_6 = robDone_5;
+      4'b0110:
+        casez_tmp_6 = robDone_6;
+      4'b0111:
+        casez_tmp_6 = robDone_7;
+      4'b1000:
+        casez_tmp_6 = robDone_8;
+      4'b1001:
+        casez_tmp_6 = robDone_9;
+      4'b1010:
+        casez_tmp_6 = robDone_10;
+      4'b1011:
+        casez_tmp_6 = robDone_11;
+      4'b1100:
+        casez_tmp_6 = robDone_12;
+      4'b1101:
+        casez_tmp_6 = robDone_13;
+      4'b1110:
+        casez_tmp_6 = robDone_14;
+      default:
+        casez_tmp_6 = robDone_15;
+    endcase
+  end // always_comb
+  wire       cmtVec_0 = (|robCntR) & casez_tmp & casez_tmp_0;
+  wire       cmtVec_1 = cmtVec_0 & (|(robCntR[4:1])) & casez_tmp_1 & casez_tmp_2;
+  wire       cmtVec_2 = cmtVec_1 & robCntR > 5'h2 & casez_tmp_3 & casez_tmp_4;
+  wire       cmtVec_3 = cmtVec_2 & (|(robCntR[4:2])) & casez_tmp_5 & casez_tmp_6;
+  wire [2:0] cmtN =
+    {1'h0, {1'h0, cmtVec_0} + {1'h0, cmtVec_1}}
+    + {1'h0, {1'h0, cmtVec_2} + {1'h0, cmtVec_3}};
+  wire       _GEN = cmtVec_0 & robHeadR == 4'h0;
+  wire       _GEN_0 = cmtVec_0 & robHeadR == 4'h1;
+  wire       _GEN_1 = cmtVec_0 & robHeadR == 4'h2;
+  wire       _GEN_2 = cmtVec_0 & robHeadR == 4'h3;
+  wire       _GEN_3 = cmtVec_0 & robHeadR == 4'h4;
+  wire       _GEN_4 = cmtVec_0 & robHeadR == 4'h5;
+  wire       _GEN_5 = cmtVec_0 & robHeadR == 4'h6;
+  wire       _GEN_6 = cmtVec_0 & robHeadR == 4'h7;
+  wire       _GEN_7 = cmtVec_0 & robHeadR == 4'h8;
+  wire       _GEN_8 = cmtVec_0 & robHeadR == 4'h9;
+  wire       _GEN_9 = cmtVec_0 & robHeadR == 4'hA;
+  wire       _GEN_10 = cmtVec_0 & robHeadR == 4'hB;
+  wire       _GEN_11 = cmtVec_0 & robHeadR == 4'hC;
+  wire       _GEN_12 = cmtVec_0 & robHeadR == 4'hD;
+  wire       _GEN_13 = cmtVec_0 & robHeadR == 4'hE;
+  wire       _GEN_14 = cmtVec_0 & (&robHeadR);
+  wire       _GEN_15 = _idx_T_10 == 4'h0 | _GEN;
+  wire       _GEN_16 = cmtVec_1 ? ~_GEN_15 & robValid_0 : ~_GEN & robValid_0;
+  wire       _GEN_17 = _idx_T_10 == 4'h1 | _GEN_0;
+  wire       _GEN_18 = cmtVec_1 ? ~_GEN_17 & robValid_1 : ~_GEN_0 & robValid_1;
+  wire       _GEN_19 = _idx_T_10 == 4'h2 | _GEN_1;
+  wire       _GEN_20 = cmtVec_1 ? ~_GEN_19 & robValid_2 : ~_GEN_1 & robValid_2;
+  wire       _GEN_21 = _idx_T_10 == 4'h3 | _GEN_2;
+  wire       _GEN_22 = cmtVec_1 ? ~_GEN_21 & robValid_3 : ~_GEN_2 & robValid_3;
+  wire       _GEN_23 = _idx_T_10 == 4'h4 | _GEN_3;
+  wire       _GEN_24 = cmtVec_1 ? ~_GEN_23 & robValid_4 : ~_GEN_3 & robValid_4;
+  wire       _GEN_25 = _idx_T_10 == 4'h5 | _GEN_4;
+  wire       _GEN_26 = cmtVec_1 ? ~_GEN_25 & robValid_5 : ~_GEN_4 & robValid_5;
+  wire       _GEN_27 = _idx_T_10 == 4'h6 | _GEN_5;
+  wire       _GEN_28 = cmtVec_1 ? ~_GEN_27 & robValid_6 : ~_GEN_5 & robValid_6;
+  wire       _GEN_29 = _idx_T_10 == 4'h7 | _GEN_6;
+  wire       _GEN_30 = cmtVec_1 ? ~_GEN_29 & robValid_7 : ~_GEN_6 & robValid_7;
+  wire       _GEN_31 = _idx_T_10 == 4'h8 | _GEN_7;
+  wire       _GEN_32 = cmtVec_1 ? ~_GEN_31 & robValid_8 : ~_GEN_7 & robValid_8;
+  wire       _GEN_33 = _idx_T_10 == 4'h9 | _GEN_8;
+  wire       _GEN_34 = cmtVec_1 ? ~_GEN_33 & robValid_9 : ~_GEN_8 & robValid_9;
+  wire       _GEN_35 = _idx_T_10 == 4'hA | _GEN_9;
+  wire       _GEN_36 = cmtVec_1 ? ~_GEN_35 & robValid_10 : ~_GEN_9 & robValid_10;
+  wire       _GEN_37 = _idx_T_10 == 4'hB | _GEN_10;
+  wire       _GEN_38 = cmtVec_1 ? ~_GEN_37 & robValid_11 : ~_GEN_10 & robValid_11;
+  wire       _GEN_39 = _idx_T_10 == 4'hC | _GEN_11;
+  wire       _GEN_40 = cmtVec_1 ? ~_GEN_39 & robValid_12 : ~_GEN_11 & robValid_12;
+  wire       _GEN_41 = _idx_T_10 == 4'hD | _GEN_12;
+  wire       _GEN_42 = cmtVec_1 ? ~_GEN_41 & robValid_13 : ~_GEN_12 & robValid_13;
+  wire       _GEN_43 = _idx_T_10 == 4'hE | _GEN_13;
+  wire       _GEN_44 = cmtVec_1 ? ~_GEN_43 & robValid_14 : ~_GEN_13 & robValid_14;
+  wire       _GEN_45 = (&_idx_T_10) | _GEN_14;
+  wire       _GEN_46 = cmtVec_1 ? ~_GEN_45 & robValid_15 : ~_GEN_14 & robValid_15;
+  wire       _GEN_47 = cmtVec_1 ? ~_GEN_15 : ~_GEN;
+  wire       _GEN_48 = cmtVec_1 ? ~_GEN_17 & robDone_1 : ~_GEN_0 & robDone_1;
+  wire       _GEN_49 = cmtVec_1 ? ~_GEN_19 & robDone_2 : ~_GEN_1 & robDone_2;
+  wire       _GEN_50 = cmtVec_1 ? ~_GEN_21 & robDone_3 : ~_GEN_2 & robDone_3;
+  wire       _GEN_51 = cmtVec_1 ? ~_GEN_23 & robDone_4 : ~_GEN_3 & robDone_4;
+  wire       _GEN_52 = cmtVec_1 ? ~_GEN_25 & robDone_5 : ~_GEN_4 & robDone_5;
+  wire       _GEN_53 = cmtVec_1 ? ~_GEN_27 & robDone_6 : ~_GEN_5 & robDone_6;
+  wire       _GEN_54 = cmtVec_1 ? ~_GEN_29 & robDone_7 : ~_GEN_6 & robDone_7;
+  wire       _GEN_55 = cmtVec_1 ? ~_GEN_31 & robDone_8 : ~_GEN_7 & robDone_8;
+  wire       _GEN_56 = cmtVec_1 ? ~_GEN_33 & robDone_9 : ~_GEN_8 & robDone_9;
+  wire       _GEN_57 = cmtVec_1 ? ~_GEN_35 & robDone_10 : ~_GEN_9 & robDone_10;
+  wire       _GEN_58 = cmtVec_1 ? ~_GEN_37 & robDone_11 : ~_GEN_10 & robDone_11;
+  wire       _GEN_59 = cmtVec_1 ? ~_GEN_39 & robDone_12 : ~_GEN_11 & robDone_12;
+  wire       _GEN_60 = cmtVec_1 ? ~_GEN_41 & robDone_13 : ~_GEN_12 & robDone_13;
+  wire       _GEN_61 = cmtVec_1 ? ~_GEN_43 & robDone_14 : ~_GEN_13 & robDone_14;
+  wire       _GEN_62 = cmtVec_1 ? ~_GEN_45 & robDone_15 : ~_GEN_14 & robDone_15;
+  wire       _GEN_63 = cmtVec_2 & _idx_T_12 == 4'h0;
+  wire       _GEN_64 = cmtVec_2 & _idx_T_12 == 4'h1;
+  wire       _GEN_65 = cmtVec_2 & _idx_T_12 == 4'h2;
+  wire       _GEN_66 = cmtVec_2 & _idx_T_12 == 4'h3;
+  wire       _GEN_67 = cmtVec_2 & _idx_T_12 == 4'h4;
+  wire       _GEN_68 = cmtVec_2 & _idx_T_12 == 4'h5;
+  wire       _GEN_69 = cmtVec_2 & _idx_T_12 == 4'h6;
+  wire       _GEN_70 = cmtVec_2 & _idx_T_12 == 4'h7;
+  wire       _GEN_71 = cmtVec_2 & _idx_T_12 == 4'h8;
+  wire       _GEN_72 = cmtVec_2 & _idx_T_12 == 4'h9;
+  wire       _GEN_73 = cmtVec_2 & _idx_T_12 == 4'hA;
+  wire       _GEN_74 = cmtVec_2 & _idx_T_12 == 4'hB;
+  wire       _GEN_75 = cmtVec_2 & _idx_T_12 == 4'hC;
+  wire       _GEN_76 = cmtVec_2 & _idx_T_12 == 4'hD;
+  wire       _GEN_77 = cmtVec_2 & _idx_T_12 == 4'hE;
+  wire       _GEN_78 = cmtVec_2 & (&_idx_T_12);
+  wire       _GEN_79 = _idx_T_14 == 4'h0 | _GEN_63;
+  wire       _GEN_80 = _idx_T_14 == 4'h1 | _GEN_64;
+  wire       _GEN_81 = _idx_T_14 == 4'h2 | _GEN_65;
+  wire       _GEN_82 = _idx_T_14 == 4'h3 | _GEN_66;
+  wire       _GEN_83 = _idx_T_14 == 4'h4 | _GEN_67;
+  wire       _GEN_84 = _idx_T_14 == 4'h5 | _GEN_68;
+  wire       _GEN_85 = _idx_T_14 == 4'h6 | _GEN_69;
+  wire       _GEN_86 = _idx_T_14 == 4'h7 | _GEN_70;
+  wire       _GEN_87 = _idx_T_14 == 4'h8 | _GEN_71;
+  wire       _GEN_88 = _idx_T_14 == 4'h9 | _GEN_72;
+  wire       _GEN_89 = _idx_T_14 == 4'hA | _GEN_73;
+  wire       _GEN_90 = _idx_T_14 == 4'hB | _GEN_74;
+  wire       _GEN_91 = _idx_T_14 == 4'hC | _GEN_75;
+  wire       _GEN_92 = _idx_T_14 == 4'hD | _GEN_76;
+  wire       _GEN_93 = _idx_T_14 == 4'hE | _GEN_77;
+  wire       _GEN_94 = (&_idx_T_14) | _GEN_78;
+  wire [2:0] reqN = full ? 3'h0 : {2'h0, io_dispValid_0};
+  wire       _GEN_95 = robCntR < 5'hD & io_dispValid_0;
+  wire       _GEN_96 = _GEN_95 & robTailR == 4'h0;
+  wire       _GEN_97 = _GEN_95 & robTailR == 4'h1;
+  wire       _GEN_98 = _GEN_95 & robTailR == 4'h2;
+  wire       _GEN_99 = _GEN_95 & robTailR == 4'h3;
+  wire       _GEN_100 = _GEN_95 & robTailR == 4'h4;
+  wire       _GEN_101 = _GEN_95 & robTailR == 4'h5;
+  wire       _GEN_102 = _GEN_95 & robTailR == 4'h6;
+  wire       _GEN_103 = _GEN_95 & robTailR == 4'h7;
+  wire       _GEN_104 = _GEN_95 & robTailR == 4'h8;
+  wire       _GEN_105 = _GEN_95 & robTailR == 4'h9;
+  wire       _GEN_106 = _GEN_95 & robTailR == 4'hA;
+  wire       _GEN_107 = _GEN_95 & robTailR == 4'hB;
+  wire       _GEN_108 = _GEN_95 & robTailR == 4'hC;
+  wire       _GEN_109 = _GEN_95 & robTailR == 4'hD;
+  wire       _GEN_110 = _GEN_95 & robTailR == 4'hE;
+  wire       _GEN_111 = _GEN_95 & (&robTailR);
+  wire [4:0] _nextCnt_T_2 = robCntR - {2'h0, cmtN} + {2'h0, reqN};
+  always @(posedge clock) begin
+    if (reset) begin
+      robValid_0 <= 1'h0;
+      robValid_1 <= 1'h0;
+      robValid_2 <= 1'h0;
+      robValid_3 <= 1'h0;
+      robValid_4 <= 1'h0;
+      robValid_5 <= 1'h0;
+      robValid_6 <= 1'h0;
+      robValid_7 <= 1'h0;
+      robValid_8 <= 1'h0;
+      robValid_9 <= 1'h0;
+      robValid_10 <= 1'h0;
+      robValid_11 <= 1'h0;
+      robValid_12 <= 1'h0;
+      robValid_13 <= 1'h0;
+      robValid_14 <= 1'h0;
+      robValid_15 <= 1'h0;
+      robDone_0 <= 1'h0;
+      robDone_1 <= 1'h0;
+      robDone_2 <= 1'h0;
+      robDone_3 <= 1'h0;
+      robDone_4 <= 1'h0;
+      robDone_5 <= 1'h0;
+      robDone_6 <= 1'h0;
+      robDone_7 <= 1'h0;
+      robDone_8 <= 1'h0;
+      robDone_9 <= 1'h0;
+      robDone_10 <= 1'h0;
+      robDone_11 <= 1'h0;
+      robDone_12 <= 1'h0;
+      robDone_13 <= 1'h0;
+      robDone_14 <= 1'h0;
+      robDone_15 <= 1'h0;
+      robHeadR <= 4'h0;
+      robTailR <= 4'h0;
+      robCntR <= 5'h0;
+    end
+    else begin
+      robValid_0 <= _GEN_96 | (cmtVec_3 ? ~_GEN_79 & _GEN_16 : ~_GEN_63 & _GEN_16);
+      robValid_1 <= _GEN_97 | (cmtVec_3 ? ~_GEN_80 & _GEN_18 : ~_GEN_64 & _GEN_18);
+      robValid_2 <= _GEN_98 | (cmtVec_3 ? ~_GEN_81 & _GEN_20 : ~_GEN_65 & _GEN_20);
+      robValid_3 <= _GEN_99 | (cmtVec_3 ? ~_GEN_82 & _GEN_22 : ~_GEN_66 & _GEN_22);
+      robValid_4 <= _GEN_100 | (cmtVec_3 ? ~_GEN_83 & _GEN_24 : ~_GEN_67 & _GEN_24);
+      robValid_5 <= _GEN_101 | (cmtVec_3 ? ~_GEN_84 & _GEN_26 : ~_GEN_68 & _GEN_26);
+      robValid_6 <= _GEN_102 | (cmtVec_3 ? ~_GEN_85 & _GEN_28 : ~_GEN_69 & _GEN_28);
+      robValid_7 <= _GEN_103 | (cmtVec_3 ? ~_GEN_86 & _GEN_30 : ~_GEN_70 & _GEN_30);
+      robValid_8 <= _GEN_104 | (cmtVec_3 ? ~_GEN_87 & _GEN_32 : ~_GEN_71 & _GEN_32);
+      robValid_9 <= _GEN_105 | (cmtVec_3 ? ~_GEN_88 & _GEN_34 : ~_GEN_72 & _GEN_34);
+      robValid_10 <= _GEN_106 | (cmtVec_3 ? ~_GEN_89 & _GEN_36 : ~_GEN_73 & _GEN_36);
+      robValid_11 <= _GEN_107 | (cmtVec_3 ? ~_GEN_90 & _GEN_38 : ~_GEN_74 & _GEN_38);
+      robValid_12 <= _GEN_108 | (cmtVec_3 ? ~_GEN_91 & _GEN_40 : ~_GEN_75 & _GEN_40);
+      robValid_13 <= _GEN_109 | (cmtVec_3 ? ~_GEN_92 & _GEN_42 : ~_GEN_76 & _GEN_42);
+      robValid_14 <= _GEN_110 | (cmtVec_3 ? ~_GEN_93 & _GEN_44 : ~_GEN_77 & _GEN_44);
+      robValid_15 <= _GEN_111 | (cmtVec_3 ? ~_GEN_94 & _GEN_46 : ~_GEN_78 & _GEN_46);
+      robDone_0 <= ~_GEN_96 & (cmtVec_3 ? ~_GEN_79 & _GEN_47 : ~_GEN_63 & _GEN_47);
+      robDone_1 <= ~_GEN_97 & (cmtVec_3 ? ~_GEN_80 & _GEN_48 : ~_GEN_64 & _GEN_48);
+      robDone_2 <= ~_GEN_98 & (cmtVec_3 ? ~_GEN_81 & _GEN_49 : ~_GEN_65 & _GEN_49);
+      robDone_3 <= ~_GEN_99 & (cmtVec_3 ? ~_GEN_82 & _GEN_50 : ~_GEN_66 & _GEN_50);
+      robDone_4 <= ~_GEN_100 & (cmtVec_3 ? ~_GEN_83 & _GEN_51 : ~_GEN_67 & _GEN_51);
+      robDone_5 <= ~_GEN_101 & (cmtVec_3 ? ~_GEN_84 & _GEN_52 : ~_GEN_68 & _GEN_52);
+      robDone_6 <= ~_GEN_102 & (cmtVec_3 ? ~_GEN_85 & _GEN_53 : ~_GEN_69 & _GEN_53);
+      robDone_7 <= ~_GEN_103 & (cmtVec_3 ? ~_GEN_86 & _GEN_54 : ~_GEN_70 & _GEN_54);
+      robDone_8 <= ~_GEN_104 & (cmtVec_3 ? ~_GEN_87 & _GEN_55 : ~_GEN_71 & _GEN_55);
+      robDone_9 <= ~_GEN_105 & (cmtVec_3 ? ~_GEN_88 & _GEN_56 : ~_GEN_72 & _GEN_56);
+      robDone_10 <= ~_GEN_106 & (cmtVec_3 ? ~_GEN_89 & _GEN_57 : ~_GEN_73 & _GEN_57);
+      robDone_11 <= ~_GEN_107 & (cmtVec_3 ? ~_GEN_90 & _GEN_58 : ~_GEN_74 & _GEN_58);
+      robDone_12 <= ~_GEN_108 & (cmtVec_3 ? ~_GEN_91 & _GEN_59 : ~_GEN_75 & _GEN_59);
+      robDone_13 <= ~_GEN_109 & (cmtVec_3 ? ~_GEN_92 & _GEN_60 : ~_GEN_76 & _GEN_60);
+      robDone_14 <= ~_GEN_110 & (cmtVec_3 ? ~_GEN_93 & _GEN_61 : ~_GEN_77 & _GEN_61);
+      robDone_15 <= ~_GEN_111 & (cmtVec_3 ? ~_GEN_94 & _GEN_62 : ~_GEN_78 & _GEN_62);
+      robHeadR <= robHeadR + {1'h0, cmtN};
+      robTailR <= robTailR + {1'h0, reqN};
+      robCntR <= _nextCnt_T_2 > 5'h10 ? 5'h10 : _nextCnt_T_2;
+    end
+  end // always @(posedge)
+  assign io_robFull = full;
+  assign io_robCount = robCntR;
+endmodule
+
+module XxVecMatUnit(
+  input  clock,
+         reset,
+         io_vecValid,
+  output io_vecDone,
+  input  io_mmaStart,
+  output io_mmaDone
+);
+
+  reg vDoneR;
+  reg mDoneR;
+  always @(posedge clock) begin
+    if (reset) begin
+      vDoneR <= 1'h0;
+      mDoneR <= 1'h0;
+    end
+    else begin
+      vDoneR <= io_vecValid;
+      mDoneR <= io_mmaStart;
+    end
+  end // always @(posedge)
+  assign io_vecDone = vDoneR;
+  assign io_mmaDone = mDoneR;
+endmodule
+
+module XxHypMmu(
+  input         clock,
+                reset,
+                io_virtEn,
+                io_s2WrValid,
+  input  [31:0] io_s2WrGpa,
+  input         io_hfence,
+                io_reqValid,
+  input  [31:0] io_reqGpa,
+  output        io_respHit,
+                io_guestFault
+);
+
+  reg         vldR_0;
+  reg  [19:0] gpaR_0;
+  reg         permR_0;
+  wire        m = vldR_0 & gpaR_0 == io_reqGpa[31:12];
+  wire        _GEN = m & permR_0;
+  always @(posedge clock) begin
+    if (reset) begin
+      vldR_0 <= 1'h0;
+      gpaR_0 <= 20'h0;
+      permR_0 <= 1'h0;
+    end
+    else begin
+      vldR_0 <= ~io_hfence & (io_s2WrValid | vldR_0);
+      if (io_hfence | ~io_s2WrValid) begin
+      end
+      else
+        gpaR_0 <= io_s2WrGpa[31:12];
+      permR_0 <= ~io_hfence & io_s2WrValid | permR_0;
+    end
+  end // always @(posedge)
+  assign io_respHit = ~io_virtEn | m & _GEN;
+  assign io_guestFault = io_virtEn & io_reqValid & (~m | ~_GEN);
+endmodule
+
+module XxElevateWrap(
+  input         clock,
+                reset,
+                io_dispValid_0,
+  output        io_robFull,
+  output [5:0]  io_robCount,
+  input         io_vecValid,
+  output        io_vecDone,
+  input         io_mmaStart,
+  output        io_mmaDone,
+  input         io_virtEn,
+                io_hfence,
+                io_reqValid,
+  input  [31:0] io_reqGpa,
+  input         io_s2WrValid,
+  input  [31:0] io_s2WrGpa,
+  output        io_guestFault,
+                io_respHit
+);
+
+  wire [4:0] _ooo_io_robCount;
+  XxOoOEngine ooo (
+    .clock          (clock),
+    .reset          (reset),
+    .io_dispValid_0 (io_dispValid_0),
+    .io_robFull     (io_robFull),
+    .io_robCount    (_ooo_io_robCount)
+  );
+  XxVecMatUnit vec (
+    .clock       (clock),
+    .reset       (reset),
+    .io_vecValid (io_vecValid),
+    .io_vecDone  (io_vecDone),
+    .io_mmaStart (io_mmaStart),
+    .io_mmaDone  (io_mmaDone)
+  );
+  XxHypMmu hyp (
+    .clock         (clock),
+    .reset         (reset),
+    .io_virtEn     (io_virtEn),
+    .io_s2WrValid  (io_s2WrValid),
+    .io_s2WrGpa    (io_s2WrGpa),
+    .io_hfence     (io_hfence),
+    .io_reqValid   (io_reqValid),
+    .io_reqGpa     (io_reqGpa),
+    .io_respHit    (io_respHit),
+    .io_guestFault (io_guestFault)
+  );
+  assign io_robCount = {1'h0, _ooo_io_robCount};
+endmodule
+
 module XxCoreTile(
   input         clock,
                 reset,
@@ -6310,6 +6968,12 @@ module XxCoreTile(
   output [63:0] io_raxOut
 );
 
+  wire         _elev_io_robFull;
+  wire [5:0]   _elev_io_robCount;
+  wire         _elev_io_vecDone;
+  wire         _elev_io_mmaDone;
+  wire         _elev_io_guestFault;
+  wire         _elev_io_respHit;
   wire         _ptw_io_respHit;
   wire [63:0]  _ptw_io_respPa;
   wire         _ptw_io_respFault;
@@ -6370,19 +7034,37 @@ module XxCoreTile(
     endcase
   end // always_comb
   wire         dXlatOk = _pipe_io_memValid & _ptw_io_respHit & ~_ptw_io_respFault;
+  reg          elevVirtEn;
+  reg          elevVecDone;
+  reg          elevMmaDone;
+  reg  [31:0]  elevProbeGpa;
+  reg          elevProbeV;
+  reg  [31:0]  elevS2Gpa;
+  reg          elevS2WrV;
+  reg          elevHfence;
+  reg          elevVecGo;
+  reg          elevMmaGo;
+  wire         dIsElev =
+    dXlatOk & _ptw_io_respPa > 64'h900FFFF & _ptw_io_respPa < 64'h9010020;
   reg          mmioIssued;
-  wire         mmioReqGo = dXlatOk & dIsMmio & ~mmioIssued;
+  wire         mmioReqGo = dXlatOk & dIsMmio & ~dIsElev & ~mmioIssued;
   wire         iXlatOk =
     ~_pipe_io_memValid & ifNeedFill & _ptw_io_respHit & ~_ptw_io_respFault;
   wire [191:0] _pipe_io_ifBytes_T_1 =
     {fbDat_2, fbDat_1, fbDat_0} >> {186'h0, _pipe_io_ifVa[2:0], 3'h0};
   wire         _GEN = ~_pipe_io_tlbi & fbV_1;
   wire         _GEN_0 = ~_pipe_io_tlbi & fbV_2;
-  wire         _GEN_1 = iXlatOk & _l1_io_ifHit;
-  wire         _GEN_2 = fbBase == wantBase;
-  wire         _GEN_3 = _GEN_1 & (~_GEN_2 | missIdx == 2'h0);
-  wire         _GEN_4 = missIdx == 2'h1;
-  wire         _GEN_5 = missIdx == 2'h2;
+  wire         _GEN_1 = dIsElev & _pipe_io_memWrite;
+  wire         _GEN_2 = _ptw_io_respPa[4:0] == 5'h0;
+  wire         _GEN_3 = _GEN_1 & _GEN_2;
+  wire         _GEN_4 = _ptw_io_respPa[4:0] == 5'h8;
+  wire         _GEN_5 = _ptw_io_respPa[4:0] == 5'h10;
+  wire         _GEN_6 = _GEN_2 | _GEN_4;
+  wire         _GEN_7 = iXlatOk & _l1_io_ifHit;
+  wire         _GEN_8 = fbBase == wantBase;
+  wire         _GEN_9 = _GEN_7 & (~_GEN_8 | missIdx == 2'h0);
+  wire         _GEN_10 = missIdx == 2'h1;
+  wire         _GEN_11 = missIdx == 2'h2;
   always @(posedge clock) begin
     if (reset) begin
       fbBase <= 64'h0;
@@ -6392,20 +7074,47 @@ module XxCoreTile(
       fbDat_0 <= 64'h0;
       fbDat_1 <= 64'h0;
       fbDat_2 <= 64'h0;
+      elevVirtEn <= 1'h0;
+      elevVecDone <= 1'h0;
+      elevMmaDone <= 1'h0;
+      elevProbeGpa <= 32'h0;
+      elevProbeV <= 1'h0;
+      elevS2Gpa <= 32'h0;
+      elevS2WrV <= 1'h0;
+      elevHfence <= 1'h0;
+      elevVecGo <= 1'h0;
+      elevMmaGo <= 1'h0;
       mmioIssued <= 1'h0;
     end
     else begin
-      if (_GEN_1)
+      if (_GEN_7)
         fbBase <= wantBase;
-      fbV_0 <= _GEN_3 | ~_pipe_io_tlbi & fbV_0;
-      fbV_1 <= _GEN_1 ? _GEN_2 & (_GEN_4 | _GEN) : _GEN;
-      fbV_2 <= _GEN_1 ? _GEN_2 & (_GEN_5 | _GEN_0) : _GEN_0;
-      if (_GEN_3)
+      fbV_0 <= _GEN_9 | ~_pipe_io_tlbi & fbV_0;
+      fbV_1 <= _GEN_7 ? _GEN_8 & (_GEN_10 | _GEN) : _GEN;
+      fbV_2 <= _GEN_7 ? _GEN_8 & (_GEN_11 | _GEN_0) : _GEN_0;
+      if (_GEN_9)
         fbDat_0 <= _l1_io_ifRdata;
-      if (_GEN_1 & _GEN_2 & _GEN_4)
+      if (_GEN_7 & _GEN_8 & _GEN_10)
         fbDat_1 <= _l1_io_ifRdata;
-      if (_GEN_1 & _GEN_2 & _GEN_5)
+      if (_GEN_7 & _GEN_8 & _GEN_11)
         fbDat_2 <= _l1_io_ifRdata;
+      if (_GEN_3)
+        elevVirtEn <= _pipe_io_memWdata[0];
+      elevVecDone <= _elev_io_vecDone | elevVecDone;
+      elevMmaDone <= _elev_io_mmaDone | elevMmaDone;
+      if (~_GEN_1 | _GEN_6 | ~_GEN_5) begin
+      end
+      else
+        elevProbeGpa <= _pipe_io_memWdata[31:0];
+      elevProbeV <= _GEN_1 & ~_GEN_6 & _GEN_5;
+      if (~_GEN_1 | _GEN_2 | ~_GEN_4) begin
+      end
+      else
+        elevS2Gpa <= _pipe_io_memWdata[31:0];
+      elevS2WrV <= _GEN_1 & ~_GEN_2 & _GEN_4;
+      elevHfence <= _GEN_3 & _pipe_io_memWdata[1];
+      elevVecGo <= _GEN_3 & _pipe_io_memWdata[2];
+      elevMmaGo <= _GEN_3 & _pipe_io_memWdata[3];
       mmioIssued <=
         ~io_socket_mmio_rspValid & (mmioReqGo & io_socket_mmio_ready | mmioIssued);
     end
@@ -6427,8 +7136,14 @@ module XxCoreTile(
     .io_memVa       (_pipe_io_memVa),
     .io_memWdata    (_pipe_io_memWdata),
     .io_memWstrb    (_pipe_io_memWstrb),
-    .io_memReady    (dXlatOk & (dIsMmio ? io_socket_mmio_rspValid : _l1_io_dHit)),
-    .io_memRdata    (dIsMmio ? io_socket_mmio_rdata : _l1_io_dRdata),
+    .io_memReady
+      (dXlatOk & (dIsElev | (dIsMmio ? io_socket_mmio_rspValid : _l1_io_dHit))),
+    .io_memRdata
+      (dIsElev
+         ? (_ptw_io_respPa[4:0] == 5'h0
+              ? {60'h0, _elev_io_guestFault, _elev_io_respHit, elevMmaDone, elevVecDone}
+              : {57'h0, _elev_io_robFull, _elev_io_robCount})
+         : dIsMmio ? io_socket_mmio_rdata : _l1_io_dRdata),
     .io_memFault    (_pipe_io_memValid & _ptw_io_respFault),
     .io_memErr      (_ptw_io_respErr),
     .io_pgEn        (_pipe_io_pgEn),
@@ -6449,7 +7164,7 @@ module XxCoreTile(
     .io_ifReqAddr         (_ptw_io_respPa),
     .io_ifHit             (_l1_io_ifHit),
     .io_ifRdata           (_l1_io_ifRdata),
-    .io_dReqValid         (dXlatOk & (|(_ptw_io_respPa[63:30]))),
+    .io_dReqValid         (dXlatOk & (|(_ptw_io_respPa[63:30])) & ~dIsElev),
     .io_dReqWrite         (_pipe_io_memWrite),
     .io_dReqAddr          (_ptw_io_respPa),
     .io_dReqWdata         (_pipe_io_memRmw ? casez_tmp : _pipe_io_memWdata),
@@ -6502,6 +7217,25 @@ module XxCoreTile(
     .io_ptwHit    (_l1_io_ptwHit),
     .io_ptwRdata  (_l1_io_ptwRdata),
     .io_walkCount (io_ptwWalks)
+  );
+  XxElevateWrap elev (
+    .clock          (clock),
+    .reset          (reset),
+    .io_dispValid_0 (_pipe_io_ifValid & haveWin),
+    .io_robFull     (_elev_io_robFull),
+    .io_robCount    (_elev_io_robCount),
+    .io_vecValid    (elevVecGo),
+    .io_vecDone     (_elev_io_vecDone),
+    .io_mmaStart    (elevMmaGo),
+    .io_mmaDone     (_elev_io_mmaDone),
+    .io_virtEn      (elevVirtEn),
+    .io_hfence      (elevHfence),
+    .io_reqValid    (elevProbeV),
+    .io_reqGpa      (elevProbeGpa),
+    .io_s2WrValid   (elevS2WrV),
+    .io_s2WrGpa     (elevS2Gpa),
+    .io_guestFault  (_elev_io_guestFault),
+    .io_respHit     (_elev_io_respHit)
   );
   assign io_socket_mmio_valid = mmioReqGo;
   assign io_socket_mmio_write = _pipe_io_memWrite;

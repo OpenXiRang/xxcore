@@ -81,14 +81,75 @@ class XxCoreTile(val cfg: XxConfig = XxConfig.x8664) extends Module {
   val l1Wdata = Mux(pipe.io.memRmw, rmwRes, pipe.io.memWdata)
 
   val dXlatOk = dNeedsPtw && ptw.io.respHit && !ptw.io.respFault
-  l1.io.dReqValid := dXlatOk && !dIsMmio
+
+  // CoreTier=Big elevation unit (4-wide OoO tracker + 256b SIMD/4x4 Matrix MAC + Stage-2 Hypervisor MMU)
+  val elevCfg = XxConfig(issueWidth = 4, oooRobEntries = 16, vlen = 256, matrixTile = 4, extHypervisor = true)
+  val elev    = Module(new XxElevateWrap(elevCfg))
+  val elevVirtEn   = RegInit(false.B)
+  val elevVecDone  = RegInit(false.B)
+  val elevMmaDone  = RegInit(false.B)
+  val elevProbeGpa = RegInit(0.U(32.W))
+  val elevProbeV   = RegInit(false.B)
+  val elevS2Gpa    = RegInit(0.U(32.W))
+  val elevS2WrV    = RegInit(false.B)
+  val elevHfence   = RegInit(false.B)
+  val elevVecGo    = RegInit(false.B)
+  val elevMmaGo    = RegInit(false.B)
+
+  elevHfence := false.B
+  elevS2WrV  := false.B
+  elevProbeV := false.B
+  elevVecGo  := false.B
+  elevMmaGo  := false.B
+
+  val dIsElev = dXlatOk && (dPa >= 0x09010000L.U(64.W)) && (dPa < 0x09010020L.U(64.W))
+  when(dIsElev && pipe.io.memWrite) {
+    val off = dPa(4, 0)
+    when(off === 0.U) {
+      elevVirtEn  := pipe.io.memWdata(0)
+      elevHfence  := pipe.io.memWdata(1)
+      elevVecGo   := pipe.io.memWdata(2)
+      elevMmaGo   := pipe.io.memWdata(3)
+    }.elsewhen(off === 8.U) {
+      elevS2Gpa := pipe.io.memWdata(31, 0)
+      elevS2WrV := true.B
+    }.elsewhen(off === 16.U) {
+      elevProbeGpa := pipe.io.memWdata(31, 0)
+      elevProbeV   := true.B
+    }
+  }
+  when(elev.io.vecDone) { elevVecDone := true.B }
+  when(elev.io.mmaDone) { elevMmaDone := true.B }
+
+  elev.io.dispValid(0) := pipe.io.ifValid && pipe.io.ifReady
+  for (i <- 1 until 4) { elev.io.dispValid(i) := false.B }
+  for (i <- 0 until 4) { elev.io.dispIsBr(i)  := false.B }
+  elev.io.wbValid   := true.B
+  elev.io.brMispred := false.B
+  elev.io.vecValid  := elevVecGo
+  elev.io.vecOp     := 1.U
+  elev.io.mmaStart  := elevMmaGo
+  elev.io.virtEn    := elevVirtEn
+  elev.io.hfence    := elevHfence
+  elev.io.reqValid  := elevProbeV
+  elev.io.reqGpa    := elevProbeGpa
+  elev.io.s2WrValid := elevS2WrV
+  elev.io.s2WrGpa   := elevS2Gpa
+  elev.io.s2WrHpa   := 0x80000000L.U(32.W)
+  elev.io.s2WrPerm  := true.B
+
+  val elevRdata = Mux(dPa(4, 0) === 0.U,
+    chisel3.util.Cat(0.U(60.W), elev.io.guestFault, elev.io.respHit, elevMmaDone, elevVecDone),
+    chisel3.util.Cat(0.U(57.W), elev.io.robFull, elev.io.robCount))
+
+  l1.io.dReqValid := dXlatOk && !dIsMmio && !dIsElev
   l1.io.dReqWrite := pipe.io.memWrite
   l1.io.dReqAddr  := dPa
   l1.io.dReqWdata := l1Wdata
   l1.io.dReqWstrb := pipe.io.memWstrb
 
   val mmioIssued = RegInit(false.B)
-  val mmioReqGo  = dXlatOk && dIsMmio && !mmioIssued
+  val mmioReqGo  = dXlatOk && dIsMmio && !dIsElev && !mmioIssued
   when(mmioReqGo && io.socket.mmio.ready) { mmioIssued := true.B }
   when(io.socket.mmio.rspValid) { mmioIssued := false.B }
   io.socket.mmio.valid := mmioReqGo
@@ -97,8 +158,8 @@ class XxCoreTile(val cfg: XxConfig = XxConfig.x8664) extends Module {
   io.socket.mmio.wdata := pipe.io.memWdata
   io.socket.mmio.wstrb := pipe.io.memWstrb
 
-  pipe.io.memReady := dXlatOk && Mux(dIsMmio, io.socket.mmio.rspValid, l1.io.dHit)
-  pipe.io.memRdata := Mux(dIsMmio, io.socket.mmio.rdata, l1.io.dRdata)
+  pipe.io.memReady := dXlatOk && Mux(dIsElev, true.B, Mux(dIsMmio, io.socket.mmio.rspValid, l1.io.dHit))
+  pipe.io.memRdata := Mux(dIsElev, elevRdata, Mux(dIsMmio, io.socket.mmio.rdata, l1.io.dRdata))
   pipe.io.memFault := dNeedsPtw && ptw.io.respFault
   pipe.io.memErr   := ptw.io.respErr
 
